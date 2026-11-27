@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RouteVid: Prompt-Routed Experts for Streaming Video Generation</title>
+<meta name="description" content="RouteVid reads each prompt before generation and routes it to one of four experts of the same 1.3B streaming video model; our model-free frame synthesis raises every block from 16 to 64 fps. VBench Total 88.04.">
+<meta name="author" content="Youssef Mansour, Enis Simsar, Fadime Sener, Markos Georgopoulos, Albert Pumarola, Ali Thabet, Edgar Schoenfeld">
+<link rel="canonical" href="https://y-mansour.github.io/RouteVid/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RouteVid">
+<meta property="og:title" content="RouteVid: Prompt-Routed Experts for Streaming Video Generation">
+<meta property="og:description" content="An LLM reads each prompt once and routes it to one of four experts of a 1.3B streaming video model; our model-free frame synthesis raises each block from 16 to 64 fps. VBench Total 88.04.">
+<meta property="og:url" content="https://y-mansour.github.io/RouteVid/">
+<meta property="og:image" content="https://y-mansour.github.io/RouteVid/assets/img/social-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://y-mansour.github.io/RouteVid/assets/img/social-card.jpg">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/site.css?v=7f4c6257">
+<!--@preload--><link rel="preload" as="image" media="(min-width: 37.5em)" href="assets/posters/hero/bedroom-tableau.ab.624.jpg?v=fab2a2bd">
+<link rel="preload" as="image" media="(min-width: 37.5em)" href="assets/posters/hero/dog-running.ab.624.jpg?v=d4bea7c4"><!--/@preload-->
+<script>document.documentElement.className += ' js';</script>
+<script defer src="assets/data/content.js?v=f78a34c5"></script>
+<script defer src="assets/data/media.js?v=caad8abd"></script>
+<script defer src="assets/data/extras.js?v=1737cead"></script>
+<script defer src="assets/js/core.js?v=177c2262"></script>
+<script defer src="assets/js/player.js?v=62241ab0"></script>
+<script defer src="assets/js/lenses.js?v=cd8c0985"></script>
+<script defer src="assets/js/hero.js?v=9dc562be"></script>
+<script defer src="assets/js/experts.js?v=7ad54d2a"></script>
+<script defer src="assets/js/wall.js?v=3c891aeb"></script>
+<script defer src="assets/js/frames.js?v=10ae9758"></script>
+<script defer src="assets/js/method.js?v=ffe398b1"></script>
+<script defer src="assets/js/results.js?v=e3784700"></script>
+<script defer src="assets/js/models.js?v=b98d26ca"></script>
+<script defer src="assets/js/components.js?v=4aae25ff"></script>
+<script defer src="assets/js/gallery.js?v=30e1bd9a"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="routebar" id="routebar">
+  <a class="rb-mark" href="#top" aria-label="RouteVid, back to the top">
+    <svg class="glyph" viewBox="0 0 64 40" aria-hidden="true" focusable="false"><path d="M3 20H22" stroke="#1F2937" stroke-width="3.4" stroke-linecap="round" fill="none"/><g fill="none" stroke-linecap="round"><path d="M22 20C34 20 38 6 52 6" stroke="#296E5F" stroke-width="3.6"/><path d="M22 20C34 20 38 6 52 6" stroke="#65BAA5" stroke-width="2"/><path d="M22 20C34 20 39 15.3 52 15.3" stroke="#5A598B" stroke-width="3.6"/><path d="M22 20C34 20 39 15.3 52 15.3" stroke="#8C86C2" stroke-width="2"/><path d="M22 20C34 20 39 24.7 52 24.7" stroke="#6A5D3A" stroke-width="3.6"/><path d="M22 20C34 20 39 24.7 52 24.7" stroke="#F2DBA2" stroke-width="2"/><path d="M22 20C34 20 38 34 52 34" stroke="#4B5563" stroke-width="3.6"/><path d="M22 20C34 20 38 34 52 34" stroke="#AEB7C4" stroke-width="2"/></g><g stroke-width="1.2"><circle cx="55.5" cy="6" r="3.4" fill="#65BAA5" stroke="#296E5F"/><circle cx="55.5" cy="15.3" r="3.4" fill="#8C86C2" stroke="#5A598B"/><circle cx="55.5" cy="24.7" r="3.4" fill="#F2DBA2" stroke="#6A5D3A"/><circle cx="55.5" cy="34" r="3.4" fill="#AEB7C4" stroke="#4B5563"/></g><circle cx="22" cy="20" r="3.2" fill="#fff" stroke="#1F2937" stroke-width="2"/></svg>
+    <span class="rb-word"><span class="w-route">Route</span><span class="w-vid">Vid</span></span>
+  </a>
+  <span class="rb-here" aria-hidden="true">Start</span>
+  <button type="button" class="rb-btn rb-menu" aria-expanded="false" aria-controls="rb-list"><span class="rb-menu-t">Sections</span><span class="rb-menu-cur">Start</span><span class="rb-caret" aria-hidden="true"></span></button>
+  <nav class="rb-route" aria-label="Sections">
+    <ol id="rb-list">
+      <li><a href="#top" title="Start"><span class="rb-dot" aria-hidden="true"></span><span class="rb-name">Start</span></a></li>
+      <li><a href="#overview" title="Overview"><span class="rb-dot" aria-hidden="true"></span><span class="rb-name">Overview</span></a></li>
+      <li><a href="#experts" title="Experts vs base"><span class="rb-dot" aria-hidden="true"></span><span class="rb-name">Experts</span></a>
+        <ul class="rb-sub"><li><a href="#experts-style">Styles</a></li><li><a href="#experts-layout">Objects</a></li><li><a href="#experts-still">Still scenes</a></li><li><a href="#experts-motion">Motion</a></li><li><a href="#experts-wall">All pairs</a></li></ul></li>
+      <li><a href="#frames" title="Frame rate"><span class="rb-dot" aria-hidden="true"></span><span class="rb-name">Frames</span></a></li>
+      <li><a href="#models" title="Other models"><span class="rb-dot" aria-hidden="true"></span><span class="rb-name">Models</span></a></li>
+      <li><a href="#results" title="Results"><span class="rb-dot" aria-hidden="true"></span><span class="rb-name">Results</span></a></li>
+      <li><a href="#method" title="Method"><span class="rb-dot" aria-hidden="true"></span><span class="rb-name">Method</span></a></li>
+      <li><a href="#components" title="Components"><span class="rb-dot" aria-hidden="true"></span><span class="rb-name">Components</span></a></li>
+      <li><a href="#gallery" title="Gallery"><span class="rb-dot" aria-hidden="true"></span><span class="rb-name">Gallery</span></a>
+        <ul class="rb-sub"><li><a href="#gallery" data-focus="gal-search">Search prompts</a></li></ul></li>
+      <li><a href="#cite" title="Cite"><span class="rb-dot" aria-hidden="true"></span><span class="rb-name">Cite</span></a></li>
+    </ol>
+    <span class="rb-track" aria-hidden="true"><span class="rb-fill"></span></span>
+  </nav>
+  <div class="rb-actions">
+    <button type="button" class="rb-btn rb-pause" data-pause-motion aria-pressed="false"><span class="rb-pause-ico" aria-hidden="true"></span><span class="label">Pause motion</span></button>
+    <a class="rb-btn rb-paper" role="link" aria-disabled="true" title="arXiv link coming soon">Paper · arXiv soon</a>
+  </div>
+  <span class="rb-progress" aria-hidden="true"></span>
+</header>
+
+<main id="main">
+  <section id="top" class="hero-sec" aria-labelledby="title">
+    <header class="masthead">
+      <h1 id="title"><span class="t-name"><span class="w-route">Route</span><span class="w-vid">Vid</span></span><span class="t-colon">:</span> <span class="t-rest"><span class="nw">Prompt-Routed</span> Experts for Streaming Video Generation</span></h1>
+      <p class="authors"><span>Youssef Mansour</span><span>Enis Simsar</span><span>Fadime Sener</span><span>Markos Georgopoulos</span><span>Albert Pumarola</span><span>Ali Thabet</span><span>Edgar Schoenfeld</span></p>
+      <div class="mh-row">
+        <p class="affil">Meta Superintelligence Labs</p>
+        <a class="mh-badge" href="#results"><b>VBench <span class="mhb-total">Total </span>88.04</b><span class="mh-badge-sep" aria-hidden="true">·</span><span>+2.73 over our base model</span></a>
+        <p class="links">
+          <a class="btn btn-line is-disabled" role="link" aria-disabled="true" title="arXiv link coming soon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Paper · arXiv soon</a>
+          <span class="btn btn-line is-disabled" aria-disabled="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Code: coming soon</span>
+          <a class="btn btn-line" href="#cite"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>BibTeX</a>
+        </p>
+      </div>
+    </header>
+    <div class="hero" id="hero">
+      <!--@hero--><p class="hero-legend" aria-hidden="true"><span class="hlg hlg-base"><span class="hlg-k">Top</span> <span class="hlg-name"><b>Base model</b></span><span class="hlg-rate"> · 16 fps</span></span><span class="hlg hlg-rv"><span class="hlg-k">Bottom</span> <b>RouteVid</b><span class="hlg-rate"> · 64 fps</span></span></p><div class="hero-grid" id="hero-grid" style="--pk-aspect:624 / 768;--pk-base-top:0.0000%;--pk-base-h:46.8750%;--pk-band-top:46.8750%;--pk-band-h:6.2500%;--pk-rv-top:53.1250%;--pk-rv-h:46.8750%"><div class="hero-gutter"><p class="hg-label hg-base"><span class="hg-name"><b class="hg-strong">Base model</b></span><span class="hg-rate">16 fps</span></p><div class="router-station" title="Router · Qwen2.5-14B-Instruct · used without finetuning · 14 short questions per prompt, before generation"><span class="rs-dot" aria-hidden="true"></span><span class="rs-name">Router</span><span class="rs-model"><span class="nw">Qwen2.5-14B-</span><wbr><span class="nw">Instruct</span></span></div><p class="hg-label hg-rv"><span class="hg-name"><b class="hg-strong">RouteVid</b></span><span class="hg-rate">64 fps</span></p></div><div class="hero-col" data-i="0"><p class="prompt hero-prompt">“A beautiful coastal beach in spring, waves lapping on sand, <span class="kw kw-span">watercolor painting</span><span class="q-nw"><span class="amp-pill" title="Span amplification: cross-attention values ×4">×4<span class="sr-only"> (span amplification)</span></span>”</span></p><p class="pk-cap pk-cap-base" aria-hidden="true"><span class="pk-cap-name"><b>Base model</b></span><span class="pk-cap-rate"> · 16 fps</span></p><div class="pack" data-i="0" data-slug="beach-watercolor" role="button" tabindex="0" aria-label="Open the comparison for: A beautiful coastal beach in spring, waves lapping on sand, watercolor painting. Top: base model at 16 fps; bottom: RouteVid at 64 fps." aria-describedby="hn0-base hn0-rv" style="--pk-c0:#a7aca4;--pk-c1:#cce6e2"><img class="poster" src="assets/posters/hero/beach-watercolor.ab.624.jpg?v=9e6452c2" alt="" width="624" height="768" decoding="async" fetchpriority="high" draggable="false"><div class="pk-tile pk-base"><span class="pk-note note-gray" id="hn0-base"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="sr-only">Base model: </span>photorealistic, no watercolor</span></div><div class="pk-band"><span class="chip chip-style chip-band" title="style expert · span amplification" style="--line:#F2DBA2;--text:#6A5D3A;--tint:#FAF2DE"><span class="chip-dot" aria-hidden="true"></span><span class="cb-long">style expert · span ×4</span><span class="cb-short">style expert · ×4</span></span></div><div class="pk-tile pk-rv"><span class="pk-note note-blue" id="hn0-rv"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="sr-only">RouteVid: </span>watercolor washes</span></div></div><p class="pk-cap pk-cap-rv" aria-hidden="true"><b>RouteVid</b><span class="pk-cap-rate"> · 64 fps</span></p><p class="hero-notes" aria-hidden="true"><span class="hn hn-base note-gray"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>photorealistic, no watercolor</span><span class="hn hn-rv note-blue"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>watercolor washes</span></p></div><div class="hero-col" data-i="1"><p class="prompt hero-prompt">“a <span class="kw kw-object">bottle</span> <span class="kw kw-key">on the left of</span> a <span class="kw kw-object">wine glass</span>, front view”</p><p class="pk-cap pk-cap-base" aria-hidden="true"><span class="pk-cap-name"><b>Base model</b></span><span class="pk-cap-rate"> · 16 fps</span></p><div class="pack" data-i="1" data-slug="bottle-wine-glass" role="button" tabindex="0" aria-label="Open the comparison for: a bottle on the left of a wine glass, front view. Top: base model at 16 fps; bottom: RouteVid at 64 fps." aria-describedby="hn1-base hn1-rv" style="--pk-c0:#664d33;--pk-c1:#553620"><img class="poster" src="assets/posters/hero/bottle-wine-glass.ab.624.jpg?v=0ba3fef3" alt="" width="624" height="768" decoding="async" draggable="false"><div class="pk-tile pk-base"><span class="pk-note note-gray" id="hn1-base"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="sr-only">Base model: </span>sides swapped</span></div><div class="pk-band"><span class="chip chip-static chip-band" title="static expert · layout boxes" style="--line:#8C86C2;--text:#5A598B;--tint:#E6E4F2"><span class="chip-dot" aria-hidden="true"></span><span class="cb-long">static expert · layout boxes</span><span class="cb-short">static expert · boxes</span></span></div><div class="pk-tile pk-rv"><span class="pk-note note-blue" id="hn1-rv"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="sr-only">RouteVid: </span>bottle left, wine glass right</span></div></div><p class="pk-cap pk-cap-rv" aria-hidden="true"><b>RouteVid</b><span class="pk-cap-rate"> · 64 fps</span></p><p class="hero-notes" aria-hidden="true"><span class="hn hn-base note-gray"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>sides swapped</span><span class="hn hn-rv note-blue"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>bottle left, wine glass right</span></p></div><div class="hero-col" data-i="2"><p class="prompt hero-prompt">“A <span class="kw kw-key">tranquil tableau</span> of bedroom”</p><p class="pk-cap pk-cap-base" aria-hidden="true"><span class="pk-cap-name"><b>Base model</b></span><span class="pk-cap-rate"> · 16 fps</span></p><div class="pack" data-i="2" data-slug="bedroom-tableau" role="button" tabindex="0" aria-label="Open the comparison for: A tranquil tableau of bedroom. Top: base model at 16 fps; bottom: RouteVid at 64 fps." aria-describedby="hn2-base hn2-rv" style="--pk-c0:#ac9283;--pk-c1:#967c67"><img class="poster" src="assets/posters/hero/bedroom-tableau.ab.624.jpg?v=fab2a2bd" alt="" width="624" height="768" decoding="async" loading="lazy" draggable="false"><div class="pk-tile pk-base"><span class="pk-note note-gray" id="hn2-base"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="sr-only">Base model: </span>the camera sweeps across the room</span></div><div class="pk-band"><span class="chip chip-static chip-band" title="static expert" style="--line:#8C86C2;--text:#5A598B;--tint:#E6E4F2"><span class="chip-dot" aria-hidden="true"></span><span class="cb-long">static expert</span><span class="cb-short">static expert</span></span></div><div class="pk-tile pk-rv"><span class="pk-note note-blue" id="hn2-rv"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="sr-only">RouteVid: </span>a still tableau</span></div></div><p class="pk-cap pk-cap-rv" aria-hidden="true"><b>RouteVid</b><span class="pk-cap-rate"> · 64 fps</span></p><p class="hero-notes" aria-hidden="true"><span class="hn hn-base note-gray"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>the camera sweeps across the room</span><span class="hn hn-rv note-blue"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>a still tableau</span></p></div><div class="hero-col" data-i="3"><p class="prompt hero-prompt">“a dog <span class="kw kw-key">running</span> happily”</p><p class="pk-cap pk-cap-base" aria-hidden="true"><span class="pk-cap-name"><b>Base model</b></span><span class="pk-cap-rate"> · 16 fps</span></p><div class="pack" data-i="3" data-slug="dog-running" role="button" tabindex="0" aria-label="Open the comparison for: a dog running happily. Top: base model at 16 fps; bottom: RouteVid at 64 fps." aria-describedby="hn3-base hn3-rv" style="--pk-c0:#8a9464;--pk-c1:#8c9562"><img class="poster" src="assets/posters/hero/dog-running.ab.624.jpg?v=d4bea7c4" alt="" width="624" height="768" decoding="async" loading="lazy" draggable="false"><div class="pk-tile pk-base"><span class="pk-note note-gray" id="hn3-base"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="sr-only">Base model: </span>stays at mid-distance</span></div><div class="pk-band"><span class="chip chip-motion chip-band" title="motion expert" style="--line:#65BAA5;--text:#296E5F;--tint:#DDF0EB"><span class="chip-dot" aria-hidden="true"></span><span class="cb-long">motion expert</span><span class="cb-short">motion expert</span></span></div><div class="pk-tile pk-rv"><span class="pk-note note-blue" id="hn3-rv"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="sr-only">RouteVid: </span>runs toward the camera</span></div></div><p class="pk-cap pk-cap-rv" aria-hidden="true"><b>RouteVid</b><span class="pk-cap-rate"> · 64 fps</span></p><p class="hero-notes" aria-hidden="true"><span class="hn hn-base note-gray"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>stays at mid-distance</span><span class="hn hn-rv note-blue"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>runs toward the camera</span></p></div></div><!--/@hero-->
+      <div class="hero-dots" id="hero-dots" role="group" aria-label="Columns"></div>
+      <div class="hero-under">
+        <div class="hero-controls" id="hero-controls"></div>
+        <p class="hero-caption"><!--@hero-caption-->Each column: same prompt, same initial noise. Top: our base model, the released Causal Forcing model, at its generated 16 fps; it misses the style, the object layout and the still scene, and its dog stays at mid-distance. Bottom: RouteVid follows the prompt. <span class="hero-hint">Tap or click a column to compare it up close.</span><!--/@hero-caption--></p>
+      </div>
+    </div>
+    <div class="hero-foot">
+      <p class="lede hero-lede">An off-the-shelf LLM reads each prompt once, before generation, and routes it to one of four experts of the same 1.3B streaming video model. As each block finishes, our model-free frame synthesis raises it from 16 to 64&nbsp;fps.</p>
+      <ul class="stats">
+        <li class="stat stat-ours"><a class="stat-a" href="#results"><b class="stat-v">88.04</b><span class="stat-l">VBench Total in the default mode; 88.13 in the quality mode</span></a></li>
+        <li class="stat"><a class="stat-a" href="#experts"><b class="stat-v">+2.73</b><span class="stat-l">over our base model, the released Causal Forcing model</span></a></li>
+        <li class="stat"><a class="stat-a" href="#results"><b class="stat-v">+1.82</b><span class="stat-l">over the bidirectional Wan2.1 14B with 50 denoising steps</span></a></li>
+        <li class="stat"><a class="stat-a" href="#frames"><b class="stat-v">0.06&nbsp;s</b><span class="stat-l">of GPU time per clip to go from 16 to 64&nbsp;fps</span></a></li>
+      </ul>
+    </div>
+    <!--@noscript--><noscript><div class="noscript-media"><figure><video controls controlslist="nodownload noplaybackrate" disablepictureinpicture muted loop playsinline preload="none" width="624" height="768" poster="assets/posters/hero/beach-watercolor.ab.624.jpg" src="assets/videos/hero/beach-watercolor.ab.64.624.mp4"></video><figcaption>Top: our base model at its generated 16 fps. Bottom: RouteVid at 64 fps. Same initial noise. <i>A beautiful coastal beach in spring, waves lapping on sand, watercolor painting</i></figcaption></figure><figure><video controls controlslist="nodownload noplaybackrate" disablepictureinpicture muted loop playsinline preload="none" width="624" height="768" poster="assets/posters/hero/bottle-wine-glass.ab.624.jpg" src="assets/videos/hero/bottle-wine-glass.ab.64.624.mp4"></video><figcaption>Top: our base model at its generated 16 fps. Bottom: RouteVid at 64 fps. Same initial noise. <i>a bottle on the left of a wine glass, front view</i></figcaption></figure><figure><video controls controlslist="nodownload noplaybackrate" disablepictureinpicture muted loop playsinline preload="none" width="624" height="768" poster="assets/posters/hero/bedroom-tableau.ab.624.jpg" src="assets/videos/hero/bedroom-tableau.ab.64.624.mp4"></video><figcaption>Top: our base model at its generated 16 fps. Bottom: RouteVid at 64 fps. Same initial noise. <i>A tranquil tableau of bedroom</i></figcaption></figure><figure><video controls controlslist="nodownload noplaybackrate" disablepictureinpicture muted loop playsinline preload="none" width="624" height="768" poster="assets/posters/hero/dog-running.ab.624.jpg" src="assets/videos/hero/dog-running.ab.64.624.mp4"></video><figcaption>Top: our base model at its generated 16 fps. Bottom: RouteVid at 64 fps. Same initial noise. <i>a dog running happily</i></figcaption></figure><p class="noscript-note">The interactive players on this page need JavaScript.</p></div></noscript><!--/@noscript-->
+  </section>
+
+  <section id="overview" class="sec" aria-labelledby="k-overview h-overview">
+    <header class="sec-head">
+      <p class="kicker" id="k-overview"><span class="k-dot" aria-hidden="true"></span>Overview</p>
+      <h2 id="h-overview">Read the prompt first.</h2>
+    </header>
+    <div class="ov-row">
+    <div class="abstract is-clamped" id="abstract">
+      <h3 class="abstract-h">Abstract</h3>
+      <div class="abstract-body" id="abstract-body"><p><!--@abstract-->Few-step autoregressive video diffusion models, distilled from bidirectional multi-step teachers, generate video as a causal stream. They run every text prompt with the same weights and the same inference configuration. However, prompts differ in what they need. For instance, settings that produce more motion help prompts that require movement but degrade still scenes, while settings that strengthen scene and object fidelity suppress motion. In this work we present RouteVid, which analyzes the prompt before generation and routes it to an expert suited to it. An expert is a set of weights, either the base model or a variant finetuned from it, together with its own attention changes. An LLM, without any finetuning, answers a few questions about the prompt, such as whether it asks for visible motion, to select the expert, and marks the words that describe style and color, which receive amplified cross-attention. We further propose a model-free frame synthesizer that inserts intermediate frames between consecutive ones as the video model generates them. RouteVid marks a major leap in streaming text-to-video generation, where it reaches a total VBench score of 88 with a 1.3B few-step causal model, surpassing even multi-step bidirectional 14B models.<!--/@abstract--></p></div>
+      <button type="button" class="abstract-more" aria-expanded="false" aria-controls="abstract-body">Read the full abstract</button>
+    </div>
+    <div class="glance" role="list" aria-label="At a glance">
+        <div role="listitem" class="gl-card gl-router">
+          <svg class="gl-ico" viewBox="0 0 48 32" aria-hidden="true" focusable="false"><path d="M2 16H20" stroke="#1F2937" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="16" r="6" fill="#fff" stroke="#6E9FCF" stroke-width="3"/><path d="M28 16C36 16 36 5 46 5M28 16C36 16 37 12 46 12M28 16C36 16 37 20 46 20M28 16C36 16 36 27 46 27" stroke="#AEB7C4" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          <p><b>Fourteen short questions.</b> <span class="nw">Qwen2.5-14B-Instruct</span> answers them about each prompt once, before generation, without finetuning.</p>
+          <p class="gl-mini" aria-hidden="true"><span class="glm-prompt">“a dog <span class="kw kw-key">running</span> happily”</span><span class="glm-arrow">→</span><span class="chip chip-motion glm-chip" style="--line:#65BAA5;--text:#296E5F;--tint:#DDF0EB"><span class="chip-dot"></span>motion expert</span></p>
+        </div>
+        <div role="listitem" class="gl-card gl-experts">
+          <svg class="gl-ico" viewBox="0 0 48 32" aria-hidden="true" focusable="false"><circle cx="8" cy="16" r="6" fill="#65BAA5" stroke="#296E5F" stroke-width="1.5"/><circle cx="19" cy="16" r="6" fill="#8C86C2" stroke="#5A598B" stroke-width="1.5"/><circle cx="30" cy="16" r="6" fill="#F2DBA2" stroke="#6A5D3A" stroke-width="1.5"/><circle cx="41" cy="16" r="6" fill="#AEB7C4" stroke="#4B5563" stroke-width="1.5"/></svg>
+          <p><b>Four experts.</b> One 1.3B model, at the same 34 passes per clip as our base model.</p>
+        </div>
+        <div role="listitem" class="gl-card gl-ruler">
+          <svg class="gl-ico gl-ticks" viewBox="0 0 48 32" aria-hidden="true" focusable="false"><path d="M2 26H46" stroke="#9DC3E6" stroke-width="2"/><path d="M3 8V26M45 8V26" stroke="#2F5D8C" stroke-width="2.5"/><path class="gl-ins" d="M13.5 18V26M24 18V26M34.5 18V26" stroke="#6E9FCF" stroke-width="2"/></svg>
+          <p><b>16 → 64&nbsp;fps (128 in the quality mode) as each block finishes,</b> with no learned weights; the generated frames stay unchanged.</p>
+          <div class="gl-demo" id="gl-demo"></div>
+        </div>
+    </div>
+    </div>
+    <div class="fig-host" id="overview-figure"></div>
+    <noscript><!--@fig-teaser--><figure class="paper-fig paper-fig-static"><img src="assets/img/figures/fig-teaser.1200.jpg" alt="Overview figure: four prompts, each with the base model above RouteVid and the expert the router picks." loading="lazy"><figcaption>Before generation, the LLM router of RouteVid picks an expert for each prompt (weights and attention changes) and can mark words to amplify (×4, for any expert) or give two named objects layout boxes (dashed outlines; never for the motion expert). Top: our base model (the released Causal Forcing model); bottom: RouteVid in its default mode (frame synthesis from 16 to 64 fps), both from the same initial noise; frames at 5 s, insets at 0 s.</figcaption></figure><!--/@fig-teaser--></noscript>
+  </section>
+
+  <section id="experts" class="sec" aria-labelledby="k-experts h-experts">
+    <header class="sec-head">
+      <p class="kicker" id="k-experts"><span class="k-dot" aria-hidden="true"></span>Experts vs base</p>
+      <h2 id="h-experts">The prompt decides.</h2>
+      <p class="lede"><span class="lede-long">Our base model, the released Causal Forcing model, runs every prompt with the same weights and the same attention. </span>RouteVid reads the prompt first and sends it to an expert. In every comparison, both videos start from the same initial noise.</p>
+      <details class="hl-details" open><summary class="hl-sum">How to read the highlights</summary><p class="hl-key"><span class="hk-item"><span class="kw kw-key">Blue words</span> decide the expert or are marked by the router.</span> <span class="hk-item"><span class="amp-pill">×4</span>: span amplification;</span> <span class="hk-item"><span class="kw kw-object">dashed</span>: the two objects that get layout boxes.</span><span class="hk-break" aria-hidden="true"></span><span class="hk-item note-gray"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Gray notes: what the base model, a released model or a one-change variant misses;</span> <span class="hk-item note-blue"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon note-icon"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>blue notes: what RouteVid does.</span> <span class="hk-item">Prompts are quoted word for word from VBench, except those tagged <span class="prompt-own">our prompt</span>.</span></p></details>
+    </header>
+    <div class="xrows" id="experts-rows"><article id="experts-style" hidden></article><article id="experts-layout" hidden></article><article id="experts-still" hidden></article><article id="experts-cross" hidden></article><article id="experts-motion" hidden></article></div>
+    <!--@noscript-experts--><noscript><div class="noscript-media noscript-pairs"><figure><video controls controlslist="nodownload noplaybackrate" disablepictureinpicture muted loop playsinline preload="none" width="832" height="480" poster="assets/posters/corgi-black-white/base.832.jpg" src="assets/videos/corgi-black-white/base.16.832.mp4"></video><figcaption><b>Base model · 16 fps</b> · <i>A cute happy Corgi playing in park, sunset, black and white</i></figcaption></figure><figure><video controls controlslist="nodownload noplaybackrate" disablepictureinpicture muted loop playsinline preload="none" width="832" height="480" poster="assets/posters/corgi-black-white/rv.832.jpg" src="assets/videos/corgi-black-white/rv.64.832.mp4"></video><figcaption><b>RouteVid · 64 fps</b> · <i>A cute happy Corgi playing in park, sunset, black and white</i></figcaption></figure><figure><video controls controlslist="nodownload noplaybackrate" disablepictureinpicture muted loop playsinline preload="none" width="832" height="480" poster="assets/posters/donut-broccoli/base.832.jpg" src="assets/videos/donut-broccoli/base.16.832.mp4"></video><figcaption><b>Base model · 16 fps</b> · <i>a donut on the bottom of broccoli, front view</i></figcaption></figure><figure><video controls controlslist="nodownload noplaybackrate" disablepictureinpicture muted loop playsinline preload="none" width="832" height="480" poster="assets/posters/donut-broccoli/rv.832.jpg" src="assets/videos/donut-broccoli/rv.64.832.mp4"></video><figcaption><b>RouteVid · 64 fps</b> · <i>a donut on the bottom of broccoli, front view</i></figcaption></figure><figure><video controls controlslist="nodownload noplaybackrate" disablepictureinpicture muted loop playsinline preload="none" width="832" height="480" poster="assets/posters/bedroom-tableau/base.832.jpg" src="assets/videos/bedroom-tableau/base.16.832.mp4"></video><figcaption><b>Base model · 16 fps</b> · <i>A tranquil tableau of bedroom</i></figcaption></figure><figure><video controls controlslist="nodownload noplaybackrate" disablepictureinpicture muted loop playsinline preload="none" width="832" height="480" poster="assets/posters/bedroom-tableau/rv.832.jpg" src="assets/videos/bedroom-tableau/rv.64.832.mp4"></video><figcaption><b>RouteVid · 64 fps</b> · <i>A tranquil tableau of bedroom</i></figcaption></figure><figure><video controls controlslist="nodownload noplaybackrate" disablepictureinpicture muted loop playsinline preload="none" width="832" height="480" poster="assets/posters/dog-running/base.832.jpg" src="assets/videos/dog-running/base.16.832.mp4"></video><figcaption><b>Base model · 16 fps</b> · <i>a dog running happily</i></figcaption></figure><figure><video controls controlslist="nodownload noplaybackrate" disablepictureinpicture muted loop playsinline preload="none" width="832" height="480" poster="assets/posters/dog-running/rv.832.jpg" src="assets/videos/dog-running/rv.64.832.mp4"></video><figcaption><b>RouteVid · 64 fps</b> · <i>a dog running happily</i></figcaption></figure><p class="noscript-note">Each pair starts from the same initial noise. The interactive players need JavaScript.</p></div></noscript><!--/@noscript-experts-->
+    <div class="wall" id="experts-wall"></div>
+  </section>
+
+  <section id="frames" class="sec sec-frames" aria-labelledby="k-frames h-frames">
+    <header class="sec-head">
+      <p class="kicker" id="k-frames"><span class="k-dot" aria-hidden="true"></span>Frame rate</p>
+      <h2 id="h-frames">From 16 to 128&nbsp;fps, as it streams.</h2>
+      <p class="lede">Our frame synthesis has no learned weights. It inserts frames between the generated ones while the next block is generated, and the generated frames stay unchanged.</p>
+      <p class="row-stats sec-stats"><span class="row-stat"><b>+2.2</b> VBench motion smoothness over our base model, all of it from frame synthesis</span><span class="row-stat"><b>+1.15</b> VBench Total from frame synthesis on top of the prompt-routed experts (86.89 → 88.04)</span></p>
+      <p class="sec-note">Dynamic degree stays the same at 16, 64 and 128&nbsp;fps: the inserted frames smooth the motion without adding any.</p>
+    </header>
+    <div class="frames-scope" id="frames-scope"></div>
+    <div class="cost">
+      <div class="cost-card">
+        <p class="cost-k">Inserting the frames</p>
+        <p class="cost-v"><b>0.06&nbsp;s</b> of GPU time per clip at 4× (0.08&nbsp;s at 8×), on one H100.</p>
+      </div>
+      <div class="cost-card">
+        <p class="cost-k">Generating the same 321 frames with the video model</p>
+        <p class="cost-v"><b>134</b> passes instead of 34, <b>5.2</b> times as long.</p>
+      </div>
+      <div class="cost-card">
+        <p class="cost-k">After the last pass</p>
+        <p class="cost-v">only <b>0.15&nbsp;s</b> remains before the video is written (0.17&nbsp;s in the quality mode).</p>
+      </div>
+      <div class="cost-card cost-wide">
+        <p class="cost-k">Streamed, not post-processed</p>
+        <p class="cost-v">Each block is interpolated while the next one is generated, and the streamed video is <b>byte-identical</b> to interpolating the finished video.</p>
+        <div class="passes" role="img" aria-label="Video model passes per clip: RouteVid 34 (7 blocks of 4 denoising passes plus 6 cache passes) against 134 for generating all 321 frames with the video model (27 blocks).">
+          <p class="ps-row ps-rv"><span class="ps-name">RouteVid</span><span class="ps-bar" style="--n:34"></span><span class="ps-v"><b>34</b> passes · 7 blocks</span></p>
+          <p class="ps-row ps-all"><span class="ps-name">All 321 frames by the model</span><span class="ps-bar" style="--n:134"></span><span class="ps-v"><b>134</b> passes · 27 blocks</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="clock-race" id="clock-race"></div>
+    <p class="footnote">Clock times per five-second clip on one GH200 GPU, without the router, with output-preserving inference optimizations adapted from <a href="https://arxiv.org/abs/2609.32518" rel="noopener" target="_blank">UnStep (Mansour et al., 2026)</a>.</p>
+  </section>
+
+  <section id="models" class="sec" aria-labelledby="k-models h-models">
+    <header class="sec-head">
+      <p class="kicker" id="k-models"><span class="k-dot" aria-hidden="true"></span>Other models</p>
+      <h2 id="h-models">Same noise. RouteVid follows the prompts the released models miss.</h2>
+      <p class="lede">RouteVid, Self Forcing, Causal Forcing (our base model) and LongLive on VBench prompts where the released models fail visibly.<span class="lede-long"> All four videos start from the same initial noise; the released models generate 16&nbsp;fps.</span></p>
+    </header>
+    <figure class="dots" aria-labelledby="dots-cap">
+      <figcaption class="dots-cap" id="dots-cap">VBench Total under our protocol, on the generated 16&nbsp;fps frames. With frame synthesis, RouteVid reaches 88.04.</figcaption>
+      <div class="dots-plot" style="--lo:85;--hi:88.5">
+        <div class="dots-row dots-rv" title="RouteVid: 86.89 on the generated frames; 88.04 with frame synthesis"><span class="dots-name">RouteVid</span><span class="dots-track"><span class="dots-link" style="--a:86.89;--b:88.04"></span><span class="dots-dot" style="--v:86.89"></span><span class="dots-dot dots-fs" style="--v:88.04"></span></span><span class="dots-val"><b>86.89</b><span class="dots-fsv">88.04 with frame synthesis</span></span></div>
+        <div class="dots-row" title="Causal Forcing (our base model): 85.31"><span class="dots-name">Causal Forcing <span class="dots-sub">(our base model)</span></span><span class="dots-track"><span class="dots-dot" style="--v:85.31"></span></span><span class="dots-val"><b>85.31</b></span></div>
+        <div class="dots-axis" aria-hidden="true"><span></span><span class="dots-ticks"><span style="--v:85">85</span><span style="--v:86">86</span><span style="--v:87">87</span><span style="--v:88">88</span></span><span></span></div>
+      </div>
+    </figure>
+    <div class="models" id="models-grid"></div>
+    <!--@noscript-models--><noscript><div class="noscript-media noscript-pairs"><figure><video controls controlslist="nodownload noplaybackrate" disablepictureinpicture muted loop playsinline preload="none" width="832" height="480" poster="assets/posters/bund-watercolor/rv.832.jpg" src="assets/videos/bund-watercolor/rv.64.832.mp4"></video><figcaption><b>RouteVid</b> · <i>The bund Shanghai, watercolor painting</i></figcaption></figure><figure><video controls controlslist="nodownload noplaybackrate" disablepictureinpicture muted loop playsinline preload="none" width="832" height="480" poster="assets/posters/bund-watercolor/self_forcing.832.jpg" src="assets/videos/bund-watercolor/self_forcing.16.832.mp4"></video><figcaption><b>Self Forcing</b> · <i>The bund Shanghai, watercolor painting</i></figcaption></figure><figure><video controls controlslist="nodownload noplaybackrate" disablepictureinpicture muted loop playsinline preload="none" width="832" height="480" poster="assets/posters/bund-watercolor/base.832.jpg" src="assets/videos/bund-watercolor/base.16.832.mp4"></video><figcaption><b>Causal Forcing (our base model)</b> · <i>The bund Shanghai, watercolor painting</i></figcaption></figure><figure><video controls controlslist="nodownload noplaybackrate" disablepictureinpicture muted loop playsinline preload="none" width="832" height="480" poster="assets/posters/bund-watercolor/longlive.832.jpg" src="assets/videos/bund-watercolor/longlive.16.832.mp4"></video><figcaption><b>LongLive</b> · <i>The bund Shanghai, watercolor painting</i></figcaption></figure><p class="noscript-note">All four start from the same initial noise; the released models generate 16 fps.</p></div></noscript><!--/@noscript-models-->
+    <h3 class="sub-h">Each model on its own</h3>
+    <p class="sub-lede">More videos from each model, on the same prompts and from the same initial noise: one row per model, one column per prompt (the last column shows RouteVid and our base model only). The rows scroll together; open a video to compare the models side by side.</p>
+    <div class="models-gallery" id="models-gallery"></div>
+  </section>
+
+  <section id="results" class="sec" aria-labelledby="k-results h-results">
+    <header class="sec-head">
+      <p class="kicker" id="k-results"><span class="k-dot" aria-hidden="true"></span>Results</p>
+      <h2 id="h-results">Above every published few-step causal model, and above Wan2.1&nbsp;14B.</h2>
+    </header>
+    <div class="scoreboard">
+      <div class="score-big"><span class="score-v" data-count="88.04" data-from="85.31" aria-hidden="true">88.04</span><span class="sr-only">88.04</span><span class="score-l">VBench Total, default mode</span></div>
+      <ul class="score-side">
+        <li class="score-gain"><b>+2.73</b> over our base model</li>
+        <li class="score-q"><b><span class="hl-v-q" data-count="88.13" data-from="85.31" aria-hidden="true">88.13</span><span class="sr-only">88.13</span></b> quality mode, <b>+2.82</b> over our base model</li>
+        <li class="score-base"><b>85.31</b> our base model, the released Causal Forcing model</li>
+      </ul>
+      <p class="hl-sentence score-sentence">RouteVid is 2.73 above our base model, 2.30 above Hindsight Forcing, the strongest published few-step causal model, and 1.82 above the bidirectional Wan2.1 14B with 50 denoising steps. In both modes, it also has the highest Quality and Semantic scores of all compared models (88.67 and 85.52 in the default mode).</p>
+    </div>
+    <div class="fig-host" id="results-figure"></div>
+    <noscript><!--@fig-progress--><figure class="paper-fig paper-fig-static"><img src="assets/img/figures/fig-progress.1200.jpg" alt="VBench Total of few-step causal video models by release date; RouteVid reaches 88.04." loading="lazy"><figcaption>VBench Total of few-step causal video models by release date, as reported in each paper. RouteVid reaches 88.04, 1.8 above the bidirectional Wan2.1 14B with 50 denoising steps (dashed).</figcaption></figure><!--/@fig-progress--></noscript>
+    <h3 class="sub-h">Both parts add up</h3>
+    <p class="sub-lede">RouteVid’s two parts, one after the other. Pick a step: that configuration plays next to our base model, from the same initial noise.</p>
+    <div class="buildup" id="buildup"></div>
+    <details class="ranking">
+      <summary>The models ranked by VBench Total</summary>
+      <div class="fig-host" id="ranking-figure"></div>
+      <noscript><!--@fig-ranking--><figure class="paper-fig paper-fig-static"><img src="assets/img/figures/fig-ranking.1200.jpg" alt="The models of the timeline ranked by VBench Total." loading="lazy"><figcaption>The models of the timeline ranked by VBench Total as reported in each paper (dashed: Wan2.1 14B with 50 denoising steps). All are 1.3B models built on Wan2.1-T2V-1.3B except SCD (1.6B), SANA-Video (2B) and LongLive-2.0 (5B).</figcaption></figure><!--/@fig-ranking--></noscript>
+    </details>
+    <p class="footnote">VBench serves only for evaluation: none of its scoring models or prompt metadata enters the method or its training.</p>
+  </section>
+
+  <section id="method" class="sec" aria-labelledby="k-method h-method">
+    <header class="sec-head">
+      <p class="kicker" id="k-method"><span class="k-dot" aria-hidden="true"></span>Method</p>
+      <h2 id="h-method">One video model.<br> <span class="nw">Four experts.</span> <span class="nw">Same cost.</span></h2>
+    </header>
+    <div class="fig-host" id="method-figure"></div>
+    <noscript><!--@fig-method--><figure class="paper-fig paper-fig-static"><img src="assets/img/figures/fig-method.1200.jpg" alt="Method overview: the router selects one of four experts, and frame synthesis interpolates each finished block." loading="lazy"><figcaption>Overview of RouteVid. Before generation, the router selects one of four experts, each a set of weights with its own attention changes, and adapts it to the prompt by marking words to amplify or giving two named objects layout boxes (never for the motion expert); our model-free frame synthesis interpolates each finished block (×4 in the default mode, from 16 to 64 fps) while the next one is generated.</figcaption></figure><!--/@fig-method--></noscript>
+    <ol class="stations" aria-label="RouteVid from prompt to video">
+      <li class="st st-prompt"><span class="st-dot" aria-hidden="true"></span><b>Prompt</b><span>the user’s text</span></li>
+      <li class="st st-router"><span class="st-dot" aria-hidden="true"></span><b>Router</b><span><span class="nw">Qwen2.5-14B-Instruct</span> answers 14 short questions, once, before generation: it picks the expert, marks style or color words for ×4 or gives two objects layout boxes</span></li>
+      <li class="st st-expert"><span class="st-dot st-dot4" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Expert</b><span>weights plus attention changes; the same 1.3B model and 34 passes</span></li>
+      <li class="st st-fs"><span class="st-dot" aria-hidden="true"></span><b>Frame synthesis</b><span>model-free; its motion input comes from the GPU’s optical-flow unit; runs as each block finishes</span></li>
+      <li class="st st-out"><span class="st-dot" aria-hidden="true"></span><b>64&nbsp;fps</b><span>128&nbsp;fps in the quality mode</span></li>
+    </ol>
+    <h3 class="sub-h">Route a prompt.</h3>
+    <p class="sub-lede">Pick a prompt and see where the router sends it: the expert, the words it marks for ×4 and the objects it places, and that expert’s video.</p>
+    <div class="route-map" id="route-map"></div>
+    <p class="xcards-foot" id="expert-cards-foot"></p>
+  </section>
+
+  <section id="components" class="sec" aria-labelledby="k-components h-components">
+    <header class="sec-head">
+      <p class="kicker" id="k-components"><span class="k-dot" aria-hidden="true"></span>Components</p>
+      <h2 id="h-components">Change one piece.</h2>
+      <p class="lede">Each switch changes one piece of RouteVid, on prompts where the change is visible. Both videos start from the same initial noise and play at the same frame rate.</p>
+    </header>
+    <div class="components" id="components-rows"></div>
+  </section>
+
+  <section id="gallery" class="sec" aria-labelledby="k-gallery h-gallery">
+    <header class="sec-head">
+      <p class="kicker" id="k-gallery"><span class="k-dot" aria-hidden="true"></span>Gallery</p>
+      <h2 id="h-gallery">More routes.</h2>
+      <p class="lede">RouteVid in its default mode (64&nbsp;fps); each video names the expert the router picked. Open a video to watch it at 16, 64 or 128&nbsp;fps.</p>
+    </header>
+    <div class="filters" id="gallery-filters" role="group" aria-label="Filter the gallery"></div>
+    <div class="mosaic" id="gallery-grid"></div>
+    <p class="gal-more-row"><button type="button" class="btn btn-line" id="gallery-more" hidden>Show all</button></p>
+  </section>
+
+  <section id="cite" class="sec sec-cite" aria-labelledby="k-cite h-cite">
+    <header class="sec-head">
+      <p class="kicker" id="k-cite"><span class="k-dot" aria-hidden="true"></span>Cite</p>
+      <h2 id="h-cite">BibTeX</h2>
+    </header>
+    <div class="bib">
+      <pre id="bibtex" tabindex="0" role="region" aria-label="BibTeX entry">@misc{mansour2026routevid,
+  title  = {{RouteVid}: Prompt-Routed Experts for Streaming Video Generation},
+  author = {Mansour, Youssef and Simsar, Enis and Sener, Fadime and Georgopoulos, Markos and
+            Pumarola, Albert and Thabet, Ali and Schoenfeld, Edgar},
+  year   = {2026}
+}</pre>
+      <button type="button" class="btn btn-quiet bib-copy" id="copy-bibtex"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10v10H9zM5 15V5h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="bc-copy">Copy</span><span class="bc-done">Copied</span></button>
+      <span class="sr-only" id="copy-status" aria-live="polite"></span>
+    </div>
+    <p class="links links-cite">
+      <a class="btn btn-line is-disabled" role="link" aria-disabled="true" title="arXiv link coming soon">Paper · arXiv soon</a>
+      <span class="btn btn-line is-disabled" aria-disabled="true">Code: coming soon</span>
+    </p>
+    <ul class="credits">
+      <li>Prompts: VBench and the extended prompts released with Self Forcing (both Apache-2.0), and our own for the examples tagged ‘our prompt’.</li>
+      <li>Router: Qwen2.5-14B-Instruct.</li>
+      <li>Baseline videos generated with the released Self Forcing, Causal Forcing and LongLive checkpoints.</li>
+      <li>Inference optimizations adapted from UnStep (Mansour et al., 2026).</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <p><span class="w-route">Route</span><span class="w-vid">Vid</span> · Meta Superintelligence Labs</p>
+  <p><a href="#top">Back to the top ↑</a></p>
+</footer>
+
+<span class="sr-only" id="rv-say" aria-live="polite"></span>
+<dialog id="lightbox" class="lightbox" aria-labelledby="lb-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <h2 class="lb-title" id="lb-title"></h2>
+      <div class="lb-meta"></div>
+      <div class="lb-nav" hidden>
+        <button type="button" class="tbtn lb-prev" aria-label="Previous video"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <span class="lb-count" aria-live="polite"></span>
+        <button type="button" class="tbtn lb-next" aria-label="Next video"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <button type="button" class="lb-close" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="lb-body"></div>
+    <div class="lb-foot"></div>
+    <span class="sr-only lb-live" aria-live="polite"></span>
+  </div>
+</dialog>
+</body>
+</html>
